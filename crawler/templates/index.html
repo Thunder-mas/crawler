@@ -1,0 +1,199 @@
+
+
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="jumbotron bg-light p-5 rounded">
+            <h1 class="display-4">豆瓣电影Top250分析</h1>
+            <p class="lead">本网站展示了豆瓣电影Top250的详细数据分析，包括评分分布、导演作品数量、年份分布等。</p>
+            <hr class="my-4">
+            <p>数据来源于豆瓣电影Top250榜单，仅供学习研究使用。</p>
+        </div>
+    </div>
+</div>
+
+<!-- 统计概览 -->
+<div class="row mb-4" id="statistics">
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-value">{{ total_movies }}</div>
+            <div class="stat-label">电影总数</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-value">{{ avg_rating }}</div>
+            <div class="stat-label">平均评分</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-value">{{ top_directors|length }}</div>
+            <div class="stat-label">热门导演</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-value">250</div>
+            <div class="stat-label">榜单排名</div>
+        </div>
+    </div>
+</div>
+
+<!-- 热门导演 -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-person-video"></i> 热门导演</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    {% for director, count in top_directors.items() %}
+                    <div class="col-md-4 mb-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span>{{ director }}</span>
+                            <span class="badge bg-primary">{{ count }}部</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 分析图表 -->
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="bi bi-graph-up"></i> 评分分布</h5>
+            </div>
+            <div class="card-body">
+                <img src="{{ url_for('static', filename='rating_distribution.png') }}" class="img-fluid" alt="评分分布图">
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="bi bi-graph-up"></i> 导演作品数量</h5>
+            </div>
+            <div class="card-body">
+                <img src="{{ url_for('static', filename='director_works.png') }}" class="img-fluid" alt="导演作品数量图">
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="bi bi-graph-up"></i> 年份分布</h5>
+            </div>
+            <div class="card-body">
+                <img src="{{ url_for('static', filename='year_distribution.png') }}" class="img-fluid" alt="年份分布图">
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="bi bi-graph-up"></i> 国家/地区分布</h5>
+            </div>
+            <div class="card-body">
+                <img src="{{ url_for('static', filename='country_distribution.png') }}" class="img-fluid" alt="国家/地区分布图">
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="bi bi-graph-up"></i> 电影类型分布</h5>
+            </div>
+            <div class="card-body">
+                <img src="{{ url_for('static', filename='type_distribution.png') }}" class="img-fluid" alt="电影类型分布图">
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="bi bi-graph-up"></i> 评分与评价人数关系</h5>
+            </div>
+            <div class="card-body">
+                <img src="{{ url_for('static', filename='rating_vs_votes.png') }}" class="img-fluid" alt="评分与评价人数关系图">
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 电影列表 -->
+<div class="row mb-4" id="movies">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="bi bi-list-ul"></i> 电影列表</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>排名</th>
+                                <th>电影名称</th>
+                                <th>评分</th>
+                                <th>评价人数</th>
+                                <th>年份</th>
+                                <th>导演</th>
+                                <th>国家/地区</th>
+                                <th>类型</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for movie in movies %}  <!-- 显示所有电影 -->
+                            <tr>
+                                <td>{{ movie.rank }}</td>
+                                <td>
+                                    <span class="movie-title">{{ movie.title }}</span>
+                                    {% if movie.other_title %}
+                                    <br><small class="text-muted">{{ movie.other_title }}</small>
+                                    {% endif %}
+                                </td>
+                                <td class="movie-rating">{{ movie.rating }}</td>
+                                <td>{{ movie.votes }}</td>
+                                <td>{{ movie.year }}</td>
+                                <td>{{ movie.director }}</td>
+                                <td>{{ movie.country }}</td>
+                                <td>{{ movie.type }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <div class="text-center mt-3">
+                    <a href="{{ url_for('get_movies') }}" class="btn btn-primary" target="_blank">
+                        <i class="bi bi-download"></i> 下载完整数据 (JSON)
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // 页面加载完成后执行
+    document.addEventListener('DOMContentLoaded', function() {
+        // 可以在这里添加一些交互功能
+    });
+</script>
+{% endblock %}
